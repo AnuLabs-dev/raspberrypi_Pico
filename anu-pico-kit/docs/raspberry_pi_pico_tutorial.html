@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raspberry Pi Pico W – Beginners Kit Tutorial</title>
+<style>
+  /* ===== GLOBAL RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6fb;
+    color: #222;
+    line-height: 1.7;
+  }
+
+  /* ===== SIDEBAR NAV ===== */
+  #sidebar {
+    position: fixed; top: 0; left: 0;
+    width: 260px; height: 100vh;
+    background: #1a1a2e;
+    color: #cdd6f4;
+    overflow-y: auto;
+    z-index: 1000;
+    padding: 0 0 30px 0;
+    transition: transform 0.3s;
+  }
+  #sidebar .logo {
+    background: linear-gradient(135deg, #00b4d8, #0077b6);
+    padding: 22px 18px 16px;
+    font-size: 1.1rem; font-weight: 700; color: #fff;
+    letter-spacing: 1px;
+    border-bottom: 2px solid #00b4d8;
+  }
+  #sidebar .logo span { display: block; font-size: 0.75rem; font-weight: 400; opacity: 0.8; margin-top: 3px; }
+  #sidebar ul { list-style: none; padding: 10px 0; }
+  #sidebar ul li a {
+    display: block; padding: 9px 20px;
+    color: #b0b8d8; text-decoration: none;
+    font-size: 0.85rem; border-left: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  #sidebar ul li a:hover, #sidebar ul li a.active {
+    background: #16213e; color: #00b4d8;
+    border-left-color: #00b4d8;
+  }
+  #sidebar ul li.section-title {
+    padding: 14px 20px 4px;
+    font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    color: #5a6380;
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  #main {
+    margin-left: 260px;
+    min-height: 100vh;
+  }
+
+  /* ===== COVER PAGE ===== */
+  #cover {
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 60px 40px;
+    position: relative; overflow: hidden;
+  }
+  #cover::before {
+    content: '';
+    position: absolute; top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(ellipse at center, rgba(0,180,216,0.15) 0%, transparent 60%);
+  }
+  #cover .badge {
+    background: #00b4d8; color: #fff;
+    padding: 6px 18px; border-radius: 20px;
+    font-size: 0.78rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 22px; display: inline-block;
+  }
+  #cover h1 {
+    font-size: 3.2rem; font-weight: 900;
+    color: #fff; line-height: 1.15;
+    margin-bottom: 10px; position: relative;
+  }
+  #cover h1 span { color: #00b4d8; }
+  #cover .subtitle {
+    font-size: 1.15rem; color: #aac8e4;
+    margin-bottom: 36px; max-width: 560px;
+  }
+  #cover .cover-img {
+    width: 280px; margin: 20px auto 30px;
+    filter: drop-shadow(0 8px 32px rgba(0,180,216,0.4));
+    border-radius: 16px;
+  }
+  #cover .cover-tags {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center; margin-top: 20px;
+  }
+  #cover .cover-tags span {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(0,180,216,0.4);
+    color: #cde; padding: 5px 14px;
+    border-radius: 20px; font-size: 0.82rem;
+  }
+  #cover .by {
+    margin-top: 40px; color: #7090b0; font-size: 0.85rem;
+  }
+  #cover .by strong { color: #00b4d8; }
+
+  /* ===== SECTION WRAPPERS ===== */
+  .page-section {
+    padding: 60px 50px;
+    max-width: 920px;
+    margin: 0 auto;
+  }
+  .page-section + .page-section {
+    border-top: 1px solid #e0e6f0;
+  }
+
+  /* ===== HEADINGS ===== */
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 28px;
+  }
+  .section-header .icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; flex-shrink: 0;
+  }
+  .icon-blue   { background: #e0f4ff; }
+  .icon-green  { background: #e6f9f0; }
+  .icon-orange { background: #fff4e0; }
+  .icon-red    { background: #ffe8e8; }
+  .icon-purple { background: #f0e8ff; }
+  .section-header h2 {
+    font-size: 1.75rem; font-weight: 800; color: #1a1a2e;
+  }
+  .section-header h2 span { color: #0077b6; }
+  h3 { font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin: 22px 0 10px; }
+
+  /* ===== TOC ===== */
+  .toc-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px; margin-top: 10px;
+  }
+  .toc-card {
+    background: #fff; border-radius: 12px;
+    padding: 16px 18px; border: 1.5px solid #e0e6f5;
+    text-decoration: none; color: #1a1a2e;
+    transition: all 0.2s; display: flex;
+    align-items: center; gap: 10px;
+    font-size: 0.88rem; font-weight: 600;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .toc-card:hover {
+    border-color: #00b4d8; background: #f0fbff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,180,216,0.15);
+  }
+  .toc-card .num {
+    background: #e8f4ff; color: #0077b6;
+    width: 28px; height: 28px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 800; flex-shrink: 0;
+  }
+
+  /* ===== INFO BOXES ===== */
+  .info-box {
+    border-radius: 12px; padding: 18px 22px;
+    margin: 18px 0; display: flex; gap: 14px;
+    align-items: flex-start;
+  }
+  .info-box .ib-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+  .info-box p { margin: 0; font-size: 0.92rem; line-height: 1.6; }
+  .info-note   { background: #e8f4ff; border-left: 4px solid #0077b6; }
+  .info-tip    { background: #e8fff2; border-left: 4px solid #00b894; }
+  .info-warn   { background: #fff8e0; border-left: 4px solid #f9a825; }
+  .info-danger { background: #ffe8e8; border-left: 4px solid #e53935; }
+
+  /* ===== SPEC TABLE ===== */
+  .spec-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.9rem; }
+  .spec-table th {
+    background: #1a1a2e; color: #fff;
+    padding: 11px 16px; text-align: left;
+    font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .spec-table td { padding: 10px 16px; border-bottom: 1px solid #eaeef5; }
+  .spec-table tr:nth-child(even) td { background: #f7f9fc; }
+  .spec-table td:first-child { font-weight: 600; color: #0077b6; width: 45%; }
+
+  /* ===== PIN GRID ===== */
+  .pin-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr));
+    gap: 10px; margin: 16px 0;
+  }
+  .pin-card {
+    background: #fff; border: 1.5px solid #e0e6f5;
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .pin-card .pin-name {
+    font-weight: 700; font-size: 0.82rem; color: #0077b6;
+    margin-bottom: 4px;
+  }
+  .pin-card p { font-size: 0.8rem; color: #555; margin: 0; line-height: 1.5; }
+
+  /* ===== STEP BOXES ===== */
+  .steps-list { list-style: none; margin: 10px 0; }
+  .steps-list li {
+    display: flex; gap: 16px; margin-bottom: 20px;
+    align-items: flex-start;
+  }
+  .steps-list li .step-num {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, #0077b6, #00b4d8);
+    color: #fff; font-weight: 800; font-size: 0.9rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .steps-list li .step-content { flex: 1; }
+  .steps-list li .step-content strong { display: block; margin-bottom: 4px; font-size: 0.95rem; }
+  .steps-list li .step-content p, .steps-list li .step-content ul {
+    font-size: 0.88rem; color: #444; margin: 0;
+  }
+  .steps-list li .step-content ul { padding-left: 18px; margin-top: 6px; }
+  .steps-list li .step-content ul li { display: list-item; margin-bottom: 4px; }
+
+  /* ===== CODE BLOCKS ===== */
+  .code-wrap { position: relative; margin: 18px 0; }
+  .code-label {
+    background: #1a1a2e; color: #00b4d8;
+    font-size: 0.75rem; font-weight: 700;
+    padding: 5px 14px; border-radius: 8px 8px 0 0;
+    display: inline-block; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  pre {
+    background: #1e2235; color: #cdd6f4;
+    padding: 20px 22px; border-radius: 0 8px 8px 8px;
+    overflow-x: auto; font-size: 0.85rem;
+    line-height: 1.65; font-family: 'Consolas','Courier New',monospace;
+    tab-size: 2;
+  }
+  .copy-btn {
+    position: absolute; top: 32px; right: 10px;
+    background: #0077b6; color: #fff;
+    border: none; border-radius: 6px;
+    padding: 4px 12px; font-size: 0.75rem;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .copy-btn:hover { background: #00b4d8; }
+
+  /* syntax colours */
+  .kw  { color: #00b4d8; }
+  .fn  { color: #7ec8e3; }
+  .str { color: #a8d8a8; }
+  .num { color: #ffb347; }
+  .cm  { color: #5a6a8a; font-style: italic; }
+  .var { color: #cdd6f4; }
+
+  /* ===== COMPONENT IMAGE ===== */
+  .comp-img-row {
+    display: flex; gap: 20px; flex-wrap: wrap;
+    margin: 16px 0 22px; align-items: center;
+  }
+  .comp-img-row img {
+    border-radius: 10px; border: 2px solid #e0e6f5;
+    max-width: 220px; width: 100%;
+    background: #fff; padding: 6px;
+    object-fit: contain;
+  }
+  .comp-img-row .img-caption { flex: 1; min-width: 200px; }
+  .comp-img-row .img-caption p { font-size: 0.88rem; color: #444; }
+
+  /* ===== WIRING TABLE ===== */
+  .wire-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.88rem; }
+  .wire-table th {
+    background: #0077b6; color: #fff;
+    padding: 9px 14px; text-align: left; font-size: 0.8rem;
+  }
+  .wire-table td { padding: 8px 14px; border-bottom: 1px solid #eee; }
+  .wire-table tr:nth-child(even) td { background: #f5f8ff; }
+  .pin-badge {
+    display: inline-block; background: #e8f4ff;
+    color: #0077b6; border: 1px solid #b0d4f0;
+    border-radius: 5px; padding: 1px 8px;
+    font-family: monospace; font-size: 0.82rem; font-weight: 700;
+  }
+  .pin-gnd { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; border-radius: 5px; padding: 1px 8px; font-family: monospace; font-size: 0.82rem; font-weight: 700; display: inline-block; }
+  .pin-3v3 { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; border-radius: 5px; padding: 1px 8px; font-family: monospace; font-size: 0.82rem; font-weight: 700; display: inline-block; }
+  .pin-adc { background: #f0fdf4; color: #16a34a; border: 1px solid #86efac; border-radius: 5px; padding: 1px 8px; font-family: monospace; font-size: 0.82rem; font-weight: 700; display: inline-block; }
+
+  /* ===== MATERIALS GRID ===== */
+  .materials-grid {
+    display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0;
+  }
+  .mat-item {
+    background: #fff; border: 1.5px solid #dde3f0;
+    border-radius: 8px; padding: 8px 14px;
+    font-size: 0.84rem; font-weight: 600; color: #334;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .mat-item span { font-size: 1rem; }
+
+  /* ===== EXPLANATION BOX ===== */
+  .explain-box {
+    background: #f0fbff; border: 1.5px solid #b0ddf5;
+    border-radius: 10px; padding: 18px 22px; margin: 16px 0;
+  }
+  .explain-box h4 { color: #0077b6; font-size: 0.9rem; margin-bottom: 8px; }
+  .explain-box p, .explain-box ul { font-size: 0.87rem; color: #333; }
+  .explain-box ul { padding-left: 18px; }
+  .explain-box ul li { margin-bottom: 5px; }
+
+  /* ===== TROUBLESHOOT BOX ===== */
+  .trouble-box {
+    background: #fff8e0; border: 1.5px solid #f9d835;
+    border-radius: 10px; padding: 16px 20px; margin: 16px 0;
+  }
+  .trouble-box h4 { color: #c77700; font-size: 0.9rem; margin-bottom: 8px; }
+  .trouble-box ul { padding-left: 18px; font-size: 0.87rem; color: #555; }
+  .trouble-box ul li { margin-bottom: 5px; }
+
+  /* ===== FUNCTION TABLE ===== */
+  .func-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.87rem; }
+  .func-table th { background: #302b63; color: #cde; padding: 9px 14px; text-align: left; font-size: 0.8rem; }
+  .func-table td { padding: 8px 14px; border-bottom: 1px solid #eee; vertical-align: top; }
+  .func-table tr:nth-child(even) td { background: #f5f5fb; }
+  .func-table code { background: #e8f0ff; color: #302b63; padding: 1px 6px; border-radius: 4px; font-size: 0.82rem; }
+
+  /* ===== BREADCRUMB ===== */
+  .breadcrumb { font-size: 0.78rem; color: #888; margin-bottom: 10px; }
+  .breadcrumb span { color: #0077b6; font-weight: 600; }
+
+  /* ===== CHALLENGE BOX ===== */
+  .challenge-box {
+    background: #1a1a2e; border-radius: 12px;
+    padding: 18px 22px; margin: 18px 0;
+    border-left: 4px solid #00b4d8;
+  }
+  .challenge-box h4 { color: #00b4d8; font-size: 0.9rem; margin-bottom: 10px; }
+  .challenge-box ul { padding-left: 18px; }
+  .challenge-box ul li { font-size: 0.87rem; color: #b0c4de; margin-bottom: 6px; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: #1a1a2e; color: #778; text-align: center;
+    padding: 28px; font-size: 0.82rem;
+  }
+  footer strong { color: #00b4d8; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(-260px); }
+    #main { margin-left: 0; }
+    .page-section { padding: 36px 20px; }
+    #cover h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<nav id="sidebar">
+  <div class="logo">🍓 Pi Beginners Kit<span>AnuElectronics.com – Tutorial</span></div>
+  <ul>
+    <li class="section-title">Introduction</li>
+    <li><a href="#cover">🏠 Home</a></li>
+    <li><a href="#intro">📖 What is Pico W?</a></li>
+    <li><a href="#specs">🔌 Board Specs & Pins</a></li>
+    <li><a href="#setup">💻 Setup Thonny IDE</a></li>
+    <li><a href="#micropython">🧑‍💻 MicroPython Basics</a></li>
+    <li class="section-title">Output Projects</li>
+    <li><a href="#led">💡 LED Blink</a></li>
+    <li><a href="#rgb">🌈 RGB LED & PWM</a></li>
+    <li><a href="#buzzer">🔔 Buzzer & Tones</a></li>
+    <li class="section-title">Input Projects</li>
+    <li><a href="#button">🔘 Push Button</a></li>
+    <li><a href="#pot">🎛️ Potentiometer</a></li>
+    <li class="section-title">Sensors</li>
+    <li><a href="#dht11">🌡️ DHT11 Temp & Humidity</a></li>
+    <li><a href="#pir">👁️ PIR Motion Sensor</a></li>
+    <li><a href="#ldr">☀️ LDR Light Sensor</a></li>
+    <li><a href="#ir">📡 IR Sensor</a></li>
+    <li><a href="#flame">🔥 Flame Sensor</a></li>
+    <li class="section-title">Displays</li>
+    <li><a href="#oled">📺 0.96" OLED Display</a></li>
+    <li><a href="#seg7">🔢 7-Segment Display</a></li>
+    <li class="section-title">Capstone Project</li>
+    <li><a href="#project">🏠 Smart Home Dashboard</a></li>
+    <li class="section-title">Reference</li>
+    <li><a href="#resistor">🎨 Resistor Colour Code</a></li>
+  </ul>
+</nav>
+
+<!-- ===== MAIN ===== -->
+<div id="main">
+
+<!-- ===== COVER ===== -->
+<section id="cover">
+  <div class="badge">AnuElectronics.com</div>
+  <h1>Pi Beginners Kit<br><span>Tutorial</span></h1>
+  <p class="subtitle">A complete, step-by-step world-class guide for students, makers & engineers — from your first blink to a real smart home dashboard.</p>
+  <img class="cover-img"
+    src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Raspberry-Pi-Pico-TOP.jpg/1200px-Raspberry-Pi-Pico-TOP.jpg"
+    alt="Raspberry Pi Pico W"
+    onerror="this.style.display='none'">
+  <div class="cover-tags">
+    <span>🔧 Beginner Friendly</span>
+    <span>🍓 Pico W + MicroPython</span>
+    <span>📡 WiFi Enabled</span>
+    <span>📟 Sensors & Displays</span>
+    <span>🏠 Smart Home Project</span>
+    <span>💡 18 Kit Components</span>
+  </div>
+  <p class="by">Published by <strong>AnuElectronics.com</strong> · Pi Beginners Kit Series</p>
+</section>
+
+<!-- ===== TABLE OF CONTENTS ===== -->
+<section class="page-section" id="toc">
+  <div class="section-header">
+    <div class="icon icon-blue">📋</div>
+    <h2>Table of <span>Contents</span></h2>
+  </div>
+  <div class="toc-grid">
+    <a href="#intro"   class="toc-card"><div class="num">1</div> What is Pico W?</a>
+    <a href="#specs"   class="toc-card"><div class="num">2</div> Board Specs & Pins</a>
+    <a href="#setup"   class="toc-card"><div class="num">3</div> Setup Thonny IDE</a>
+    <a href="#micropython" class="toc-card"><div class="num">4</div> MicroPython Basics</a>
+    <a href="#led"     class="toc-card"><div class="num">5</div> LED Blink</a>
+    <a href="#rgb"     class="toc-card"><div class="num">6</div> RGB LED & PWM</a>
+    <a href="#buzzer"  class="toc-card"><div class="num">7</div> Buzzer & Tones</a>
+    <a href="#button"  class="toc-card"><div class="num">8</div> Push Button</a>
+    <a href="#pot"     class="toc-card"><div class="num">9</div> Potentiometer</a>
+    <a href="#dht11"   class="toc-card"><div class="num">10</div> DHT11 Temp & Humidity</a>
+    <a href="#pir"     class="toc-card"><div class="num">11</div> PIR Motion Sensor</a>
+    <a href="#ldr"     class="toc-card"><div class="num">12</div> LDR Light Sensor</a>
+    <a href="#ir"      class="toc-card"><div class="num">13</div> IR Sensor</a>
+    <a href="#flame"   class="toc-card"><div class="num">14</div> Flame Sensor</a>
+    <a href="#oled"    class="toc-card"><div class="num">15</div> OLED Display</a>
+    <a href="#seg7"    class="toc-card"><div class="num">16</div> 7-Segment Display</a>
+    <a href="#project" class="toc-card"><div class="num">17</div> Smart Home Dashboard</a>
+    <a href="#resistor" class="toc-card"><div class="num">18</div> Resistor Colour Code</a>
+  </div>
+</section>
+
+<!-- ===== SECTION 1: INTRO ===== -->
+<section class="page-section" id="intro">
+  <div class="breadcrumb">Introduction › <span>What is Raspberry Pi Pico W?</span></div>
+  <div class="section-header">
+    <div class="icon icon-blue">📖</div>
+    <h2>Introduction to <span>Raspberry Pi Pico W</span></h2>
+  </div>
+  <div class="comp-img-row">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Raspberry-Pi-Pico-TOP.jpg/1200px-Raspberry-Pi-Pico-TOP.jpg"
+         alt="Raspberry Pi Pico W" onerror="this.style.display='none'">
+    <div class="img-caption">
+      <p>The Raspberry Pi Pico W is a <strong>low-cost, high-performance microcontroller board</strong> built around the RP2040 chip with an added <strong>WiFi module (CYW43439)</strong>. Unlike a full Raspberry Pi, it doesn't run Linux — it runs <strong>MicroPython</strong>, making it perfect for embedded and IoT projects.</p>
+      <p style="margin-top:10px">It is widely used in beginner maker projects, STEM education, home automation, IoT prototyping, and sensor-driven systems.</p>
+    </div>
+  </div>
+
+  <h3>⭐ Why Choose Raspberry Pi Pico W?</h3>
+  <div class="pin-grid">
+    <div class="pin-card"><div class="pin-name">💸 Ultra Low Cost</div><p>One of the most affordable WiFi-capable microcontroller boards available.</p></div>
+    <div class="pin-card"><div class="pin-name">📡 Built-in WiFi</div><p>CYW43439 chip enables wireless connectivity for IoT and web projects.</p></div>
+    <div class="pin-card"><div class="pin-name">🐍 MicroPython</div><p>Write simple Python code — no complex C++ required. Beginner-friendly.</p></div>
+    <div class="pin-card"><div class="pin-name">⚡ Dual-Core CPU</div><p>133MHz dual-core ARM Cortex-M0+ processor for fast, responsive programs.</p></div>
+    <div class="pin-card"><div class="pin-name">🔌 Rich Peripherals</div><p>I2C, SPI, UART, PWM, and ADC — connects to virtually any sensor or module.</p></div>
+    <div class="pin-card"><div class="pin-name">🌍 Large Community</div><p>Backed by the Raspberry Pi Foundation with excellent documentation and libraries.</p></div>
+  </div>
+
+  <h3>🛠️ Common Applications</h3>
+  <div class="materials-grid">
+    <div class="mat-item"><span>🏠</span> Home Automation</div>
+    <div class="mat-item"><span>📡</span> IoT Devices</div>
+    <div class="mat-item"><span>🎓</span> STEM Education</div>
+    <div class="mat-item"><span>🌡️</span> Weather Stations</div>
+    <div class="mat-item"><span>🚨</span> Security Systems</div>
+    <div class="mat-item"><span>🤖</span> Robotics</div>
+    <div class="mat-item"><span>🌱</span> Smart Agriculture</div>
+    <div class="mat-item"><span>🔬</span> Prototyping</div>
+  </div>
+</section>
+
+<!-- ===== SECTION 2: SPECS ===== -->
+<section class="page-section" id="specs">
+  <div class="breadcrumb">Introduction › <span>Board Specs & Pins</span></div>
+  <div class="section-header">
+    <div class="icon icon-blue">🔌</div>
+    <h2>Pico W <span>Specifications & Pins</span></h2>
+  </div>
+
+  <div class="comp-img-row">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Raspberry-Pi-Pico-TOP.jpg/1200px-Raspberry-Pi-Pico-TOP.jpg"
+         alt="Pico W Board" onerror="this.style.display='none'">
+    <div class="img-caption">
+      <p>The Pico W has <strong>40 pins</strong> in total — 26 GPIO pins, 3 ADC inputs, I2C, SPI, UART interfaces, and power pins. It is powered via USB or an external supply through VSYS.</p>
+    </div>
+  </div>
+
+  <h3>📊 Key Specifications</h3>
+  <table class="spec-table">
+    <tr><th>Feature</th><th>Value</th></tr>
+    <tr><td>Microcontroller</td><td>RP2040 (dual-core ARM Cortex-M0+)</td></tr>
+    <tr><td>Clock Speed</td><td>Up to 133 MHz</td></tr>
+    <tr><td>Operating Voltage</td><td>3.3V logic (5V tolerant USB input)</td></tr>
+    <tr><td>Flash Memory</td><td>2MB on-board QSPI Flash</td></tr>
+    <tr><td>SRAM</td><td>264KB on-chip</td></tr>
+    <tr><td>GPIO Pins</td><td>26 multi-function GPIO pins</td></tr>
+    <tr><td>ADC Channels</td><td>3 × 12-bit ADC (GP26, GP27, GP28)</td></tr>
+    <tr><td>PWM</td><td>16 channels on all GPIO pins</td></tr>
+    <tr><td>Communication</td><td>2× I2C, 2× SPI, 2× UART</td></tr>
+    <tr><td>Wireless</td><td>WiFi 802.11 b/g/n via CYW43439</td></tr>
+    <tr><td>USB</td><td>USB 1.1 Micro-B (programming & power)</td></tr>
+    <tr><td>Dimensions</td><td>51mm × 21mm</td></tr>
+  </table>
+
+  <h3>📌 Important Pin Descriptions</h3>
+  <div class="pin-grid">
+    <div class="pin-card"><div class="pin-name">GP0 – GP28 (GPIO)</div><p>Digital input/output. All support PWM. GP0–GP22 also support digital interrupts.</p></div>
+    <div class="pin-card"><div class="pin-name">GP26 / GP27 / GP28</div><p>These three pins double as ADC0, ADC1, ADC2 — read analog voltages 0–3.3V.</p></div>
+    <div class="pin-card"><div class="pin-name">GP0+GP1 / GP2+GP3</div><p>Default I2C0 (SDA/SCL) and I2C1 buses for displays and sensors.</p></div>
+    <div class="pin-card"><div class="pin-name">3V3 OUT (Pin 36)</div><p>3.3V regulated output — power sensors and modules directly from this pin.</p></div>
+    <div class="pin-card"><div class="pin-name">VSYS (Pin 39)</div><p>Main system power input/output — 1.8V to 5.5V. Used for 5V sensor power.</p></div>
+    <div class="pin-card"><div class="pin-name">GND (Pins 3,8,13,18,23,28,33,38)</div><p>Ground — connect the negative side of all components here.</p></div>
+    <div class="pin-card"><div class="pin-name">BOOTSEL Button</div><p>Hold while plugging in USB to enter USB mass storage bootloader mode.</p></div>
+    <div class="pin-card"><div class="pin-name">Built-in LED (GP25)</div><p>On-board LED connected to GP25 (or via WiFi chip on Pico W).</p></div>
+  </div>
+
+  <div class="info-box info-warn">
+    <div class="ib-icon">⚠️</div>
+    <p><strong>3.3V Logic Level:</strong> The Pico W operates at 3.3V. Do NOT connect 5V signals directly to GPIO pins — this will permanently damage the RP2040 chip. Use a logic level converter when interfacing with 5V devices.</p>
+  </div>
+</section>
+
+<!-- ===== SECTION 3: SETUP ===== -->
+<section class="page-section" id="setup">
+  <div class="breadcrumb">Introduction › <span>Setting Up Thonny IDE</span></div>
+  <div class="section-header">
+    <div class="icon icon-green">💻</div>
+    <h2>Setting Up <span>Thonny IDE & MicroPython</span></h2>
+  </div>
+
+  <p>Thonny is a free, beginner-friendly Python IDE with built-in support for MicroPython on the Raspberry Pi Pico. You only need to do this setup once.</p>
+
+  <h3>📥 Step-by-Step Installation</h3>
+  <ul class="steps-list">
+    <li>
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>Download Thonny IDE</strong>
+        <p>Visit <a href="https://thonny.org" target="_blank" style="color:#0077b6">thonny.org</a> and download the installer for your OS (Windows / macOS / Linux). It is completely free.</p>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>Enter Bootloader Mode on Pico W</strong>
+        <p>Hold the <strong>BOOTSEL button</strong> on your Pico W, then plug in the USB cable to your computer. Release BOOTSEL once plugged in. A drive named <strong>RPI-RP2</strong> will appear on your PC like a USB stick.</p>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>Flash MicroPython Firmware</strong>
+        <p>Open Thonny → <strong>Tools → Options → Interpreter</strong> → select <strong>"MicroPython (Raspberry Pi Pico)"</strong> from the dropdown → click <strong>"Install or update MicroPython"</strong>. Thonny downloads and flashes the firmware automatically.</p>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <strong>Verify Connection</strong>
+        <p>After flashing, the Pico reboots. The Shell panel at the bottom of Thonny will show <code style="background:#eef;padding:1px 5px;border-radius:3px">>>></code> — this means the Pico is ready and connected.</p>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <strong>Test with Hello World</strong>
+        <p>Click in the Shell panel and type: <code style="background:#eef;padding:1px 5px;border-radius:3px">print("Hello from Anu Electronics!")</code> then press Enter. If it prints the message back, your setup is complete!</p>
+      </div>
+    </li>
+  </ul>
+
+  <div class="info-box info-tip">
+    <div class="ib-icon">✅</div>
+    <p><strong>Thonny Tips:</strong> The <strong>top panel</strong> is your code editor — save files as <code>main.py</code> to auto-run on power-up. The <strong>bottom Shell</strong> is live Python. Press <strong>F5</strong> to run your script. Press the red Stop button before unplugging the USB cable.</p>
+  </div>
+
+  <div class="trouble-box">
+    <h4>🔧 Troubleshooting</h4>
+    <ul>
+      <li>If the Pico doesn't appear: try a different USB cable — many phone cables are charge-only with no data lines.</li>
+      <li>If Thonny can't connect: select the correct COM port under Tools → Options → Interpreter.</li>
+      <li>If you see "could not connect" errors: unplug, re-flash firmware by repeating steps 2–3.</li>
+      <li>On Linux: run <code>sudo usermod -a -G dialout $USER</code> and log out/in to get USB access.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== SECTION 4: MICROPYTHON BASICS ===== -->
+<section class="page-section" id="micropython">
+  <div class="breadcrumb">Introduction › <span>MicroPython Basics</span></div>
+  <div class="section-header">
+    <div class="icon icon-purple">🧑‍💻</div>
+    <h2>MicroPython <span>Programming Basics</span></h2>
+  </div>
+
+  <p>MicroPython is a lean implementation of Python 3 designed for microcontrollers. If you know Python, you already know most of what you need. Every program runs in a continuous <strong>loop</strong> after initial setup.</p>
+
+  <h3>🔧 Program Structure</h3>
+  <div class="code-wrap">
+    <div class="code-label">MicroPython — Basic Structure</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="cm"># ---- Import modules at the top ----</span>
+<span class="kw">from</span> machine <span class="kw">import</span> Pin
+<span class="kw">import</span> utime
+
+<span class="cm"># ---- Setup: runs once ----</span>
+<span class="var">led</span> = Pin(<span class="num">15</span>, Pin.OUT)   <span class="cm"># Define GP15 as output</span>
+
+<span class="cm"># ---- Loop: runs forever ----</span>
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="var">led</span>.<span class="fn">value</span>(<span class="num">1</span>)          <span class="cm"># Turn LED ON</span>
+    utime.<span class="fn">sleep</span>(<span class="num">1</span>)        <span class="cm"># Wait 1 second</span>
+    <span class="var">led</span>.<span class="fn">value</span>(<span class="num">0</span>)          <span class="cm"># Turn LED OFF</span>
+    utime.<span class="fn">sleep</span>(<span class="num">1</span>)        <span class="cm"># Wait 1 second</span></pre>
+  </div>
+
+  <h3>📚 Essential MicroPython Functions</h3>
+  <table class="func-table">
+    <tr><th>Function / Module</th><th>Description</th><th>Example</th></tr>
+    <tr><td><code>Pin(num, mode)</code></td><td>Create a GPIO pin object — Pin.OUT or Pin.IN</td><td><code>Pin(15, Pin.OUT)</code></td></tr>
+    <tr><td><code>pin.value(1 / 0)</code></td><td>Set pin HIGH (1) or LOW (0)</td><td><code>led.value(1)</code></td></tr>
+    <tr><td><code>pin.value()</code></td><td>Read current pin state (returns 0 or 1)</td><td><code>btn.value()</code></td></tr>
+    <tr><td><code>Pin.PULL_UP</code></td><td>Enable internal pull-up resistor on input pin</td><td><code>Pin(14, Pin.IN, Pin.PULL_UP)</code></td></tr>
+    <tr><td><code>PWM(pin)</code></td><td>Enable Pulse Width Modulation on a pin</td><td><code>PWM(Pin(15))</code></td></tr>
+    <tr><td><code>pwm.duty_u16(val)</code></td><td>Set PWM duty cycle 0–65535</td><td><code>pwm.duty_u16(32768)</code></td></tr>
+    <tr><td><code>ADC(pin)</code></td><td>Read analog voltage — returns 0–65535</td><td><code>ADC(Pin(26))</code></td></tr>
+    <tr><td><code>utime.sleep(s)</code></td><td>Pause for given seconds (float allowed)</td><td><code>utime.sleep(0.5)</code></td></tr>
+    <tr><td><code>utime.sleep_ms(ms)</code></td><td>Pause for milliseconds — more precise</td><td><code>utime.sleep_ms(200)</code></td></tr>
+    <tr><td><code>utime.ticks_ms()</code></td><td>Returns milliseconds since boot — for timing</td><td><code>utime.ticks_ms()</code></td></tr>
+    <tr><td><code>I2C(id, sda, scl)</code></td><td>Initialise I2C bus for displays/sensors</td><td><code>I2C(0, sda=Pin(0), scl=Pin(1))</code></td></tr>
+    <tr><td><code>print(value)</code></td><td>Print to Thonny Shell — great for debugging</td><td><code>print(f"Temp: {t}°C")</code></td></tr>
+  </table>
+
+  <div class="info-box info-note">
+    <div class="ib-icon">📌</div>
+    <p><strong>Remember:</strong> MicroPython uses <code>while True:</code> as the infinite loop (instead of Arduino's <code>loop()</code>). All your sensor reading and output control goes inside this loop. Use <code>utime.sleep()</code> to control timing.</p>
+  </div>
+</section>
+
+<!-- ===== SECTION 5: LED BLINK ===== -->
+<section class="page-section" id="led">
+  <div class="breadcrumb">Output Projects › <span>LED Blink</span></div>
+  <div class="section-header">
+    <div class="icon icon-orange">💡</div>
+    <h2>LED <span>Blink</span> — Hello World of Hardware</h2>
+  </div>
+
+  <p>Blinking an LED is the very first project every maker does. It proves your wiring, your code editor, and your board are all working correctly.</p>
+
+  <h3>🛒 Components Needed</h3>
+  <div class="materials-grid">
+    <div class="mat-item"><span>🔴</span> Red LED × 1</div>
+    <div class="mat-item"><span>⬛</span> 330Ω Resistor × 1</div>
+    <div class="mat-item"><span>🟫</span> Small Breadboard</div>
+    <div class="mat-item"><span>🔗</span> Jumper Cables</div>
+  </div>
+
+  <h3>🔌 Wiring</h3>
+  <div class="explain-box">
+    <h4>💡 Why a Resistor?</h4>
+    <p>An LED without a resistor draws too much current and burns out instantly. A <strong>330Ω resistor</strong> limits current to ~10mA — safe for both the LED and the Pico's GPIO pin (max 16mA per pin).</p>
+  </div>
+  <table class="wire-table">
+    <tr><th>Component</th><th>Connection</th><th>Pico W Pin</th></tr>
+    <tr><td>LED — Anode (+, long leg)</td><td>Via 330Ω Resistor</td><td><span class="pin-badge">GP15</span></td></tr>
+    <tr><td>LED — Cathode (−, short leg)</td><td>Direct</td><td><span class="pin-gnd">GND</span></td></tr>
+  </table>
+
+  <h3>💻 Code</h3>
+  <div class="code-wrap">
+    <div class="code-label">MicroPython — blink.py</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="cm"># LED Blink — Anu Electronics Pi Kit</span>
+<span class="kw">from</span> machine <span class="kw">import</span> Pin
+<span class="kw">import</span> utime
+
+<span class="cm"># Set GP15 as a digital output</span>
+<span class="var">led</span> = Pin(<span class="num">15</span>, Pin.OUT)
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="var">led</span>.<span class="fn">value</span>(<span class="num">1</span>)       <span class="cm"># Turn ON  — GP15 = 3.3V</span>
+    utime.<span class="fn">sleep</span>(<span class="num">0.5</span>)   <span class="cm"># Wait 0.5 seconds</span>
+    <span class="var">led</span>.<span class="fn">value</span>(<span class="num">0</span>)       <span class="cm"># Turn OFF — GP15 = 0V</span>
+    utime.<span class="fn">sleep</span>(<span class="num">0.5</span>)   <span class="cm"># Wait 0.5 seconds</span></pre>
+  </div>
+
+  <h3>🔍 How It Works</h3>
+  <p><code>Pin(15, Pin.OUT)</code> configures GP15 as a digital output. <code>led.value(1)</code> sends 3.3V to the pin, completing the circuit through the LED and resistor to GND — the LED lights up. <code>led.value(0)</code> brings the pin to 0V, breaking the circuit — LED turns off. The <code>while True</code> loop repeats this forever.</p>
+
+  <div class="challenge-box">
+    <h4>🏆 Try These Challenges</h4>
+    <ul>
+      <li>Change the blink speed to 4 times per second (sleep 0.25s)</li>
+      <li>Wire red, yellow, green LEDs on GP15/16/17 and make a traffic light sequence</li>
+      <li>Blink SOS in Morse code: · · · — — — · · ·  (short=0.2s, long=0.6s)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== SECTION 6: RGB LED ===== -->
+<section class="page-section" id="rgb">
+  <div class="breadcrumb">Output Projects › <span>RGB LED & PWM</span></div>
+  <div class="section-header">
+    <div class="icon icon-purple">🌈</div>
+    <h2>RGB LED <span>& PWM</span> — Mix Any Colour</h2>
+  </div>
+
+  <p>The RGB LED contains three separate LEDs (Red, Green, Blue) in one package. By controlling the brightness of each channel with <strong>PWM</strong>, you can mix any of 16 million colours.</p>
+
+  <div class="explain-box">
+    <h4>📡 What is PWM?</h4>
+    <p>Pulse Width Modulation rapidly switches a digital pin ON and OFF. The <strong>duty cycle</strong> (% of time the pin is ON) controls perceived brightness. On the Pico W, <code>duty_u16()</code> accepts values 0–65535 (0% to 100%).</p>
+  </div>
+
+  <h3>🛒 Components Needed</h3>
+  <div class="materials-grid">
+    <div class="mat-item"><span>🌈</span> RGB LED (4-leg, common cathode)</div>
+    <div class="mat-item"><span>⬛</span> 220Ω Resistors × 3</div>
+    <div class="mat-item"><span>🟫</span> Breadboard + Jumpers</div>
+  </div>
+
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>RGB LED Leg</th><th>Via Resistor</th><th>Pico W Pin</th></tr>
+    <tr><td>Red leg</td><td>220Ω</td><td><span class="pin-badge">GP13</span></td></tr>
+    <tr><td>Common Cathode (longest leg)</td><td>—</td><td><span class="pin-gnd">GND</span></td></tr>
+    <tr><td>Green leg</td><td>220Ω</td><td><span class="pin-badge">GP14</span></td></tr>
+    <tr><td>Blue leg</td><td>220Ω</td><td><span class="pin-badge">GP15</span></td></tr>
+  </table>
+
+  <h3>💻 Code</h3>
+  <div class="code-wrap">
+    <div class="code-label">MicroPython — rgb_led.py</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="kw">from</span> machine <span class="kw">import</span> Pin, PWM
+<span class="kw">import</span> utime
+
+<span class="var">red</span>   = PWM(Pin(<span class="num">13</span>))
+<span class="var">green</span> = PWM(Pin(<span class="num">14</span>))
+<span class="var">blue</span>  = PWM(Pin(<span class="num">15</span>))
+
+<span class="kw">for</span> <span class="var">p</span> <span class="kw">in</span> [<span class="var">red</span>, <span class="var">green</span>, <span class="var">blue</span>]:
+    <span class="var">p</span>.<span class="fn">freq</span>(<span class="num">1000</span>)          <span class="cm"># 1kHz PWM frequency</span>
+
+<span class="kw">def</span> <span class="fn">set_rgb</span>(<span class="var">r</span>, <span class="var">g</span>, <span class="var">b</span>):
+    <span class="cm"># r, g, b: values 0–255</span>
+    <span class="var">red</span>.<span class="fn">duty_u16</span>(<span class="var">r</span> * <span class="num">257</span>)
+    <span class="var">green</span>.<span class="fn">duty_u16</span>(<span class="var">g</span> * <span class="num">257</span>)
+    <span class="var">blue</span>.<span class="fn">duty_u16</span>(<span class="var">b</span> * <span class="num">257</span>)
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="fn">set_rgb</span>(<span class="num">255</span>, <span class="num">0</span>,   <span class="num">0</span>)   <span class="cm"># Red</span>
+    utime.<span class="fn">sleep</span>(<span class="num">1</span>)
+    <span class="fn">set_rgb</span>(<span class="num">0</span>,   <span class="num">255</span>, <span class="num">0</span>)   <span class="cm"># Green</span>
+    utime.<span class="fn">sleep</span>(<span class="num">1</span>)
+    <span class="fn">set_rgb</span>(<span class="num">0</span>,   <span class="num">0</span>,   <span class="num">255</span>) <span class="cm"># Blue</span>
+    utime.<span class="fn">sleep</span>(<span class="num">1</span>)
+    <span class="fn">set_rgb</span>(<span class="num">255</span>, <span class="num">80</span>,  <span class="num">0</span>)   <span class="cm"># Orange (Anu Electronics colour!)</span>
+    utime.<span class="fn">sleep</span>(<span class="num">1</span>)</pre>
+  </div>
+</section>
+
+<!-- ===== SECTION 7: BUZZER ===== -->
+<section class="page-section" id="buzzer">
+  <div class="breadcrumb">Output Projects › <span>Buzzer & Tones</span></div>
+  <div class="section-header">
+    <div class="icon icon-orange">🔔</div>
+    <h2>Buzzer Module <span>& Musical Tones</span></h2>
+  </div>
+  <p>Use PWM to generate audio frequencies through the buzzer. A <strong>passive buzzer</strong> (needs a PWM signal) can play musical notes at different pitches — much more useful than an active buzzer.</p>
+
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>Buzzer Module Pin</th><th>Pico W Pin</th></tr>
+    <tr><td>VCC / +</td><td><span class="pin-3v3">3V3</span></td></tr>
+    <tr><td>GND / −</td><td><span class="pin-gnd">GND</span></td></tr>
+    <tr><td>I/O / Signal</td><td><span class="pin-badge">GP16</span></td></tr>
+  </table>
+
+  <h3>💻 Code</h3>
+  <div class="code-wrap">
+    <div class="code-label">MicroPython — buzzer_tones.py</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="kw">from</span> machine <span class="kw">import</span> Pin, PWM
+<span class="kw">import</span> utime
+
+<span class="var">buzzer</span> = PWM(Pin(<span class="num">16</span>))
+
+<span class="cm"># Note frequencies in Hz</span>
+<span class="var">NOTES</span> = {
+    <span class="str">'C4'</span>: <span class="num">262</span>, <span class="str">'D4'</span>: <span class="num">294</span>, <span class="str">'E4'</span>: <span class="num">330</span>,
+    <span class="str">'F4'</span>: <span class="num">349</span>, <span class="str">'G4'</span>: <span class="num">392</span>, <span class="str">'A4'</span>: <span class="num">440</span>,
+    <span class="str">'B4'</span>: <span class="num">494</span>, <span class="str">'C5'</span>: <span class="num">523</span>
+}
+
+<span class="kw">def</span> <span class="fn">play_note</span>(<span class="var">note</span>, <span class="var">duration</span>):
+    <span class="var">buzzer</span>.<span class="fn">freq</span>(<span class="var">NOTES</span>[<span class="var">note</span>])
+    <span class="var">buzzer</span>.<span class="fn">duty_u16</span>(<span class="num">32768</span>)   <span class="cm"># 50% duty = good tone volume</span>
+    utime.<span class="fn">sleep</span>(<span class="var">duration</span>)
+    <span class="var">buzzer</span>.<span class="fn">duty_u16</span>(<span class="num">0</span>)      <span class="cm"># Silence between notes</span>
+    utime.<span class="fn">sleep</span>(<span class="num">0.05</span>)
+
+<span class="cm"># Play a simple rising scale</span>
+<span class="var">melody</span> = [(<span class="str">'C4'</span>,<span class="num">0.3</span>),(<span class="str">'E4'</span>,<span class="num">0.3</span>),(<span class="str">'G4'</span>,<span class="num">0.3</span>),(<span class="str">'C5'</span>,<span class="num">0.6</span>)]
+<span class="kw">for</span> <span class="var">note</span>, <span class="var">dur</span> <span class="kw">in</span> <span class="var">melody</span>:
+    <span class="fn">play_note</span>(<span class="var">note</span>, <span class="var">dur</span>)</pre>
+  </div>
+
+  <div class="challenge-box">
+    <h4>🏆 Try These Challenges</h4>
+    <ul>
+      <li>Program a fast beeping alarm that increases speed over 3 seconds</li>
+      <li>Play "Happy Birthday" using the NOTES dictionary</li>
+      <li>Trigger a beep when the PIR sensor detects motion (Lesson 11)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== SECTION 8: BUTTON ===== -->
+<section class="page-section" id="button">
+  <div class="breadcrumb">Input Projects › <span>Push Button</span></div>
+  <div class="section-header">
+    <div class="icon icon-green">🔘</div>
+    <h2>Push Button <span>— Digital Input & Debouncing</span></h2>
+  </div>
+  <p>Read a push button to trigger actions in your code. We use an <strong>internal pull-up resistor</strong> (no extra resistor needed) and add <strong>debouncing</strong> to prevent false triggers.</p>
+
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>Component</th><th>Pico W Pin</th></tr>
+    <tr><td>Button — one side</td><td><span class="pin-badge">GP14</span> (with PULL_UP)</td></tr>
+    <tr><td>Button — other side</td><td><span class="pin-gnd">GND</span></td></tr>
+    <tr><td>LED anode via 330Ω</td><td><span class="pin-badge">GP15</span></td></tr>
+    <tr><td>LED cathode</td><td><span class="pin-gnd">GND</span></td></tr>
+  </table>
+
+  <h3>💻 Code</h3>
+  <div class="code-wrap">
+    <div class="code-label">MicroPython — button_toggle.py</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="kw">from</span> machine <span class="kw">import</span> Pin
+<span class="kw">import</span> utime
+
+<span class="cm"># PULL_UP: pin reads HIGH normally, LOW when pressed</span>
+<span class="var">button</span>    = Pin(<span class="num">14</span>, Pin.IN, Pin.PULL_UP)
+<span class="var">led</span>       = Pin(<span class="num">15</span>, Pin.OUT)
+<span class="var">led_state</span> = <span class="kw">False</span>
+<span class="var">last_press</span> = <span class="num">0</span>
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="kw">if</span> <span class="var">button</span>.<span class="fn">value</span>() == <span class="num">0</span>:          <span class="cm"># Button is pressed</span>
+        <span class="var">now</span> = utime.<span class="fn">ticks_ms</span>()
+        <span class="cm"># Debounce: ignore presses within 200ms</span>
+        <span class="kw">if</span> utime.<span class="fn">ticks_diff</span>(<span class="var">now</span>, <span class="var">last_press</span>) > <span class="num">200</span>:
+            <span class="var">led_state</span> = <span class="kw">not</span> <span class="var">led_state</span>
+            <span class="var">led</span>.<span class="fn">value</span>(<span class="var">led_state</span>)
+            <span class="var">last_press</span> = <span class="var">now</span>
+    utime.<span class="fn">sleep_ms</span>(<span class="num">10</span>)</pre>
+  </div>
+
+  <div class="info-box info-note">
+    <div class="ib-icon">🔍</div>
+    <p><strong>What is Debouncing?</strong> Pressing a physical button causes the metal contacts to "bounce" — creating dozens of rapid electrical signals in milliseconds. The 200ms time-check ensures one physical press = exactly one action in your code.</p>
+  </div>
+</section>
+
+<!-- ===== SECTION 9: POTENTIOMETER ===== -->
+<section class="page-section" id="pot">
+  <div class="breadcrumb">Input Projects › <span>Potentiometer</span></div>
+  <div class="section-header">
+    <div class="icon icon-orange">🎛️</div>
+    <h2>Potentiometer <span>— Analog Control Knob</span></h2>
+  </div>
+  <p>A potentiometer (pot) is a variable resistor. Turning the knob changes the output voltage from 0V to 3.3V. The Pico's ADC reads this as a value from <strong>0 to 65535</strong>.</p>
+
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>Potentiometer Leg</th><th>Pico W Pin</th></tr>
+    <tr><td>Left leg</td><td><span class="pin-gnd">GND</span></td></tr>
+    <tr><td>Middle leg (wiper)</td><td><span class="pin-adc">GP26 (ADC0)</span></td></tr>
+    <tr><td>Right leg</td><td><span class="pin-3v3">3V3</span></td></tr>
+  </table>
+
+  <h3>💻 Code</h3>
+  <div class="code-wrap">
+    <div class="code-label">MicroPython — potentiometer.py</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="kw">from</span> machine <span class="kw">import</span> ADC, Pin, PWM
+<span class="kw">import</span> utime
+
+<span class="var">pot</span> = ADC(Pin(<span class="num">26</span>))          <span class="cm"># Potentiometer on ADC0</span>
+<span class="var">led</span> = PWM(Pin(<span class="num">15</span>))          <span class="cm"># LED with PWM brightness</span>
+<span class="var">led</span>.<span class="fn">freq</span>(<span class="num">1000</span>)
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="var">value</span> = <span class="var">pot</span>.<span class="fn">read_u16</span>()    <span class="cm"># 0 to 65535</span>
+    <span class="var">led</span>.<span class="fn">duty_u16</span>(<span class="var">value</span>)       <span class="cm"># Direct brightness control!</span>
+    <span class="var">percent</span> = <span class="nb">int</span>(<span class="var">value</span> / <span class="num">655.35</span>)
+    <span class="fn">print</span>(<span class="str">f"Knob: {percent}%  Raw: {value}"</span>)
+    utime.<span class="fn">sleep_ms</span>(<span class="num">50</span>)</pre>
+  </div>
+</section>
+
+<!-- ===== SECTION 10: DHT11 ===== -->
+<section class="page-section" id="dht11">
+  <div class="breadcrumb">Sensors › <span>DHT11 Temperature & Humidity</span></div>
+  <div class="section-header">
+    <div class="icon icon-blue">🌡️</div>
+    <h2>DHT11 <span>Temperature & Humidity Sensor</span></h2>
+  </div>
+  <p>The DHT11 is a digital sensor that measures <strong>temperature (0–50°C)</strong> and <strong>relative humidity (20–90%)</strong>. It communicates via a single-wire digital protocol — only one GPIO pin is needed.</p>
+
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>DHT11 Pin</th><th>Pico W Pin</th></tr>
+    <tr><td>VCC (+)</td><td><span class="pin-3v3">3V3</span></td></tr>
+    <tr><td>DATA (S)</td><td><span class="pin-badge">GP22</span></td></tr>
+    <tr><td>GND (−)</td><td><span class="pin-gnd">GND</span></td></tr>
+  </table>
+
+  <h3>💻 Code</h3>
+  <div class="code-wrap">
+    <div class="code-label">MicroPython — dht11_read.py</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="kw">import</span> dht
+<span class="kw">from</span> machine <span class="kw">import</span> Pin
+<span class="kw">import</span> utime
+
+<span class="var">sensor</span> = dht.DHT11(Pin(<span class="num">22</span>))
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="kw">try</span>:
+        <span class="var">sensor</span>.<span class="fn">measure</span>()                        <span class="cm"># Take a reading</span>
+        <span class="var">temp</span> = <span class="var">sensor</span>.<span class="fn">temperature</span>()             <span class="cm"># Degrees Celsius</span>
+        <span class="var">hum</span>  = <span class="var">sensor</span>.<span class="fn">humidity</span>()               <span class="cm"># Percentage</span>
+        <span class="fn">print</span>(<span class="str">f"Temperature: {temp}°C  |  Humidity: {hum}%"</span>)
+    <span class="kw">except</span> OSError:
+        <span class="fn">print</span>(<span class="str">"Sensor read error — check wiring!"</span>)
+    utime.<span class="fn">sleep</span>(<span class="num">2</span>)        <span class="cm"># DHT11 needs min 2s between reads</span></pre>
+  </div>
+
+  <div class="info-box info-warn">
+    <div class="ib-icon">⚠️</div>
+    <p><strong>2-second minimum between readings!</strong> The DHT11 hardware requires at least 2 seconds between measurements. Reading faster will always return an error. Always use <code>try/except</code> to handle sensor glitches gracefully.</p>
+  </div>
+
+  <div class="challenge-box">
+    <h4>🏆 Try These Challenges</h4>
+    <ul>
+      <li>Convert to Fahrenheit: <code>F = (C × 9/5) + 32</code> and print both</li>
+      <li>Trigger the buzzer when temperature goes above 30°C</li>
+      <li>Display readings on the OLED display (see Section 15)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== SECTION 11: PIR ===== -->
+<section class="page-section" id="pir">
+  <div class="breadcrumb">Sensors › <span>PIR Motion Sensor</span></div>
+  <div class="section-header">
+    <div class="icon icon-red">👁️</div>
+    <h2>PIR Motion Sensor <span>— Detect Movement</span></h2>
+  </div>
+  <p>A PIR (Passive Infrared) sensor detects changes in infrared radiation emitted by humans and animals. When a person moves within range, the sensor output pin goes HIGH.</p>
+
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>PIR Module Pin</th><th>Pico W Pin</th></tr>
+    <tr><td>VCC</td><td><span class="pin-3v3">3V3</span> (or VSYS for 5V models)</td></tr>
+    <tr><td>OUT (Signal)</td><td><span class="pin-badge">GP28</span></td></tr>
+    <tr><td>GND</td><td><span class="pin-gnd">GND</span></td></tr>
+  </table>
+
+  <h3>💻 Code</h3>
+  <div class="code-wrap">
+    <div class="code-label">MicroPython — pir_alarm.py</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="kw">from</span> machine <span class="kw">import</span> Pin
+<span class="kw">import</span> utime
+
+<span class="var">pir</span> = Pin(<span class="num">28</span>, Pin.IN)
+<span class="var">led</span> = Pin(<span class="num">15</span>, Pin.OUT)
+
+<span class="fn">print</span>(<span class="str">"PIR warming up — please wait 30 seconds..."</span>)
+utime.<span class="fn">sleep</span>(<span class="num">30</span>)            <span class="cm"># CRITICAL: PIR calibration time</span>
+<span class="fn">print</span>(<span class="str">"Ready — monitoring for motion"</span>)
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="kw">if</span> <span class="var">pir</span>.<span class="fn">value</span>() == <span class="num">1</span>:   <span class="cm"># Motion detected!</span>
+        <span class="fn">print</span>(<span class="str">"Motion Detected!"</span>)
+        <span class="var">led</span>.<span class="fn">value</span>(<span class="num">1</span>)
+        utime.<span class="fn">sleep</span>(<span class="num">2</span>)
+        <span class="var">led</span>.<span class="fn">value</span>(<span class="num">0</span>)
+    utime.<span class="fn">sleep_ms</span>(<span class="num">100</span>)</pre>
+  </div>
+
+  <div class="info-box info-warn">
+    <div class="ib-icon">⏰</div>
+    <p><strong>Always wait 30 seconds after power-on!</strong> The PIR sensor needs time to calibrate to the ambient infrared level in the room. Skipping this will result in constant false triggers. This is normal behaviour for all PIR sensors.</p>
+  </div>
+</section>
+
+<!-- ===== SECTION 12: LDR ===== -->
+<section class="page-section" id="ldr">
+  <div class="breadcrumb">Sensors › <span>LDR Light Sensor</span></div>
+  <div class="section-header">
+    <div class="icon icon-orange">☀️</div>
+    <h2>LDR Light Sensor <span>— Measure Ambient Light</span></h2>
+  </div>
+  <p>The LDR (Light Dependent Resistor) module outputs an analog voltage proportional to light intensity. The brighter the light, the higher the voltage. Read it with the Pico's ADC.</p>
+
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>LDR Module Pin</th><th>Pico W Pin</th></tr>
+    <tr><td>VCC</td><td><span class="pin-3v3">3V3</span></td></tr>
+    <tr><td>GND</td><td><span class="pin-gnd">GND</span></td></tr>
+    <tr><td>AO (Analog Output)</td><td><span class="pin-adc">GP26 (ADC0)</span></td></tr>
+  </table>
+
+  <h3>💻 Code — Auto Brightness LED</h3>
+  <div class="code-wrap">
+    <div class="code-label">MicroPython — ldr_autobright.py</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="kw">from</span> machine <span class="kw">import</span> ADC, Pin, PWM
+<span class="kw">import</span> utime
+
+<span class="var">ldr</span> = ADC(Pin(<span class="num">26</span>))         <span class="cm"># LDR analog input</span>
+<span class="var">led</span> = PWM(Pin(<span class="num">15</span>))         <span class="cm"># LED output with PWM</span>
+<span class="var">led</span>.<span class="fn">freq</span>(<span class="num">1000</span>)
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="var">raw</span>  = <span class="var">ldr</span>.<span class="fn">read_u16</span>()        <span class="cm"># 0–65535</span>
+    <span class="var">bright</span> = <span class="num">65535</span> - <span class="var">raw</span>          <span class="cm"># Invert: dark = bright LED</span>
+    <span class="var">led</span>.<span class="fn">duty_u16</span>(<span class="var">bright</span>)
+    <span class="var">light_pct</span> = <span class="nb">int</span>(<span class="var">raw</span> / <span class="num">655.35</span>)
+    <span class="fn">print</span>(<span class="str">f"Light: {light_pct}%  LED Brightness: {100-light_pct}%"</span>)
+    utime.<span class="fn">sleep_ms</span>(<span class="num">200</span>)</pre>
+  </div>
+</section>
+
+<!-- ===== SECTION 13: IR ===== -->
+<section class="page-section" id="ir">
+  <div class="breadcrumb">Sensors › <span>IR Obstacle Sensor</span></div>
+  <div class="section-header">
+    <div class="icon icon-blue">📡</div>
+    <h2>IR Sensor <span>— Detect Nearby Objects</span></h2>
+  </div>
+  <p>The IR obstacle sensor emits infrared light and detects the reflection. When an object is within range, the digital output goes LOW. Detection range is adjustable via the onboard trimmer pot.</p>
+
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>IR Module Pin</th><th>Pico W Pin</th></tr>
+    <tr><td>VCC</td><td><span class="pin-3v3">3V3</span></td></tr>
+    <tr><td>GND</td><td><span class="pin-gnd">GND</span></td></tr>
+    <tr><td>OUT (Signal)</td><td><span class="pin-badge">GP20</span></td></tr>
+  </table>
+
+  <h3>💻 Code</h3>
+  <div class="code-wrap">
+    <div class="code-label">MicroPython — ir_sensor.py</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="kw">from</span> machine <span class="kw">import</span> Pin
+<span class="kw">import</span> utime
+
+<span class="var">ir</span>  = Pin(<span class="num">20</span>, Pin.IN)
+<span class="var">led</span> = Pin(<span class="num">15</span>, Pin.OUT)
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="kw">if</span> <span class="var">ir</span>.<span class="fn">value</span>() == <span class="num">0</span>:   <span class="cm"># 0 = object detected</span>
+        <span class="fn">print</span>(<span class="str">"Object Detected!"</span>)
+        <span class="var">led</span>.<span class="fn">value</span>(<span class="num">1</span>)
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(<span class="str">"Clear"</span>)
+        <span class="var">led</span>.<span class="fn">value</span>(<span class="num">0</span>)
+    utime.<span class="fn">sleep_ms</span>(<span class="num">100</span>)</pre>
+  </div>
+
+  <div class="info-box info-tip">
+    <div class="ib-icon">🔧</div>
+    <p><strong>Adjusting Sensitivity:</strong> The small blue trimmer potentiometer on the IR module adjusts the detection distance — typically between 2cm and 30cm. Turn clockwise to increase range.</p>
+  </div>
+</section>
+
+<!-- ===== SECTION 14: FLAME ===== -->
+<section class="page-section" id="flame">
+  <div class="breadcrumb">Sensors › <span>Flame Sensor</span></div>
+  <div class="section-header">
+    <div class="icon icon-red">🔥</div>
+    <h2>Flame Sensor <span>— Fire Detection Alarm</span></h2>
+  </div>
+  <p>The flame sensor detects infrared light emitted by flames (wavelength 700nm–1000nm). When a flame is detected, the digital output goes LOW. Combine with the buzzer for a complete fire alarm.</p>
+
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>Component</th><th>Pin</th><th>Pico W</th></tr>
+    <tr><td>Flame Sensor</td><td>VCC / DO / GND</td><td><span class="pin-3v3">3V3</span> / <span class="pin-badge">GP21</span> / <span class="pin-gnd">GND</span></td></tr>
+    <tr><td>Buzzer Module</td><td>Signal</td><td><span class="pin-badge">GP16</span></td></tr>
+    <tr><td>Red LED</td><td>Anode via 330Ω</td><td><span class="pin-badge">GP15</span></td></tr>
+  </table>
+
+  <h3>💻 Code</h3>
+  <div class="code-wrap">
+    <div class="code-label">MicroPython — fire_alarm.py</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="kw">from</span> machine <span class="kw">import</span> Pin, PWM
+<span class="kw">import</span> utime
+
+<span class="var">flame</span>  = Pin(<span class="num">21</span>, Pin.IN)
+<span class="var">buzzer</span> = PWM(Pin(<span class="num">16</span>))
+<span class="var">buzzer</span>.<span class="fn">freq</span>(<span class="num">1000</span>)
+<span class="var">led</span>    = Pin(<span class="num">15</span>, Pin.OUT)
+
+<span class="kw">def</span> <span class="fn">alarm_on</span>():
+    <span class="var">led</span>.<span class="fn">value</span>(<span class="num">1</span>)
+    <span class="var">buzzer</span>.<span class="fn">duty_u16</span>(<span class="num">32768</span>)
+
+<span class="kw">def</span> <span class="fn">alarm_off</span>():
+    <span class="var">led</span>.<span class="fn">value</span>(<span class="num">0</span>)
+    <span class="var">buzzer</span>.<span class="fn">duty_u16</span>(<span class="num">0</span>)
+
+<span class="fn">print</span>(<span class="str">"Fire alarm system active..."</span>)
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="kw">if</span> <span class="var">flame</span>.<span class="fn">value</span>() == <span class="num">0</span>:    <span class="cm"># 0 = flame detected!</span>
+        <span class="fn">print</span>(<span class="str">"FLAME DETECTED — EVACUATE!"</span>)
+        <span class="fn">alarm_on</span>()
+    <span class="kw">else</span>:
+        <span class="fn">alarm_off</span>()
+    utime.<span class="fn">sleep_ms</span>(<span class="num">200</span>)</pre>
+  </div>
+
+  <div class="info-box info-danger">
+    <div class="ib-icon">🔥</div>
+    <p><strong>Test Safely!</strong> Hold a lighter approximately 20cm from the sensor face to test. Never point the flame at the breadboard, Pico, or any wiring. The sensor detects IR radiation — no direct contact with flame is needed.</p>
+  </div>
+</section>
+
+<!-- ===== SECTION 15: OLED ===== -->
+<section class="page-section" id="oled">
+  <div class="breadcrumb">Displays › <span>0.96" OLED Display</span></div>
+  <div class="section-header">
+    <div class="icon icon-blue">📺</div>
+    <h2>0.96" OLED Display <span>— I2C, 128×64 pixels</span></h2>
+  </div>
+  <p>The OLED display uses the <strong>SSD1306 controller</strong> over the I2C bus. It only needs 4 wires — power, ground, SDA (data), and SCL (clock). Display text, numbers, lines, and live sensor data.</p>
+
+  <h3>🔌 Wiring (I2C)</h3>
+  <table class="wire-table">
+    <tr><th>OLED Pin</th><th>Pico W Pin</th><th>Function</th></tr>
+    <tr><td>VCC</td><td><span class="pin-3v3">3V3</span></td><td>Power</td></tr>
+    <tr><td>GND</td><td><span class="pin-gnd">GND</span></td><td>Ground</td></tr>
+    <tr><td>SCL</td><td><span class="pin-badge">GP1</span> (I2C0 SCL)</td><td>Clock Line</td></tr>
+    <tr><td>SDA</td><td><span class="pin-badge">GP0</span> (I2C0 SDA)</td><td>Data Line</td></tr>
+  </table>
+
+  <div class="info-box info-note">
+    <div class="ib-icon">📦</div>
+    <p><strong>Library needed:</strong> Download <strong>ssd1306.py</strong> from the MicroPython GitHub page. In Thonny, open the file → <strong>File → Save as → Raspberry Pi Pico</strong> → save it as <code>ssd1306.py</code>. This is a one-time setup.</p>
+  </div>
+
+  <h3>💻 Code — Live DHT11 Dashboard</h3>
+  <div class="code-wrap">
+    <div class="code-label">MicroPython — oled_dashboard.py</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="kw">from</span> machine <span class="kw">import</span> Pin, I2C
+<span class="kw">import</span> ssd1306, dht, utime
+
+<span class="cm"># Initialise I2C and OLED</span>
+<span class="var">i2c</span>  = I2C(<span class="num">0</span>, sda=Pin(<span class="num">0</span>), scl=Pin(<span class="num">1</span>), freq=<span class="num">400000</span>)
+<span class="var">oled</span> = ssd1306.SSD1306_I2C(<span class="num">128</span>, <span class="num">64</span>, <span class="var">i2c</span>)
+<span class="var">dht_s</span> = dht.DHT11(Pin(<span class="num">22</span>))
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="kw">try</span>:
+        <span class="var">dht_s</span>.<span class="fn">measure</span>()
+        <span class="var">t</span> = <span class="var">dht_s</span>.<span class="fn">temperature</span>()
+        <span class="var">h</span> = <span class="var">dht_s</span>.<span class="fn">humidity</span>()
+        <span class="var">oled</span>.<span class="fn">fill</span>(<span class="num">0</span>)                          <span class="cm"># Clear screen</span>
+        <span class="var">oled</span>.<span class="fn">text</span>(<span class="str">"Anu Electronics"</span>, <span class="num">0</span>, <span class="num">0</span>)      <span class="cm"># Header</span>
+        <span class="var">oled</span>.<span class="fn">hline</span>(<span class="num">0</span>, <span class="num">10</span>, <span class="num">128</span>, <span class="num">1</span>)               <span class="cm"># Divider line</span>
+        <span class="var">oled</span>.<span class="fn">text</span>(<span class="str">f"Temp:  {t} C"</span>, <span class="num">0</span>, <span class="num">18</span>)
+        <span class="var">oled</span>.<span class="fn">text</span>(<span class="str">f"Humid: {h} %"</span>, <span class="num">0</span>, <span class="num">34</span>)
+        <span class="var">oled</span>.<span class="fn">show</span>()                              <span class="cm"># Push to display</span>
+    <span class="kw">except</span>: <span class="kw">pass</span>
+    utime.<span class="fn">sleep</span>(<span class="num">2</span>)</pre>
+  </div>
+
+  <div class="challenge-box">
+    <h4>🏆 Try These Challenges</h4>
+    <ul>
+      <li>Draw a rectangle border around the screen: <code>oled.rect(0, 0, 128, 64, 1)</code></li>
+      <li>Show "MOTION DETECTED!" on the OLED when the PIR sensor fires</li>
+      <li>Scroll text across the display using a loop and x-position offset</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== SECTION 16: 7-SEGMENT ===== -->
+<section class="page-section" id="seg7">
+  <div class="breadcrumb">Displays › <span>7-Segment Display</span></div>
+  <div class="section-header">
+    <div class="icon icon-green">🔢</div>
+    <h2>7-Segment Display <span>— Show Digits 0–9</span></h2>
+  </div>
+  <p>A 7-segment display has 7 individual LED segments (a–g) arranged to form digits. By turning specific segments on or off, any digit 0–9 can be displayed. Each segment needs its own GPIO pin.</p>
+
+  <h3>🔌 Segment → GPIO Mapping</h3>
+  <table class="wire-table">
+    <tr><th>Segment</th><th>Position</th><th>GPIO</th><th>Segment</th><th>Position</th><th>GPIO</th></tr>
+    <tr><td>a</td><td>Top</td><td><span class="pin-badge">GP2</span></td><td>e</td><td>Left-bottom</td><td><span class="pin-badge">GP6</span></td></tr>
+    <tr><td>b</td><td>Right-top</td><td><span class="pin-badge">GP3</span></td><td>f</td><td>Left-top</td><td><span class="pin-badge">GP7</span></td></tr>
+    <tr><td>c</td><td>Right-bottom</td><td><span class="pin-badge">GP4</span></td><td>g</td><td>Middle</td><td><span class="pin-badge">GP8</span></td></tr>
+    <tr><td>d</td><td>Bottom</td><td><span class="pin-badge">GP5</span></td><td>COM</td><td>Common cathode</td><td><span class="pin-gnd">GND</span></td></tr>
+  </table>
+
+  <div class="info-box info-note">
+    <div class="ib-icon">💡</div>
+    <p><strong>Connect each segment via a 220Ω resistor</strong> to its GPIO pin. The common cathode pin connects directly to GND. For common anode displays, connect COM to 3V3 and invert all values (1=OFF, 0=ON).</p>
+  </div>
+
+  <h3>💻 Code — Count 0 to 9</h3>
+  <div class="code-wrap">
+    <div class="code-label">MicroPython — seven_segment.py</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="kw">from</span> machine <span class="kw">import</span> Pin
+<span class="kw">import</span> utime
+
+<span class="cm"># Segments a, b, c, d, e, f, g — GPIO 2 to 8</span>
+<span class="var">segs</span> = [Pin(<span class="var">i</span>, Pin.OUT) <span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> range(<span class="num">2</span>, <span class="num">9</span>)]
+
+<span class="cm"># Digit patterns: [a, b, c, d, e, f, g]</span>
+<span class="var">DIGITS</span> = {
+    <span class="num">0</span>: [<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">0</span>],
+    <span class="num">1</span>: [<span class="num">0</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>],
+    <span class="num">2</span>: [<span class="num">1</span>,<span class="num">1</span>,<span class="num">0</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">0</span>,<span class="num">1</span>],
+    <span class="num">3</span>: [<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">1</span>],
+    <span class="num">4</span>: [<span class="num">0</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">1</span>,<span class="num">1</span>],
+    <span class="num">5</span>: [<span class="num">1</span>,<span class="num">0</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">0</span>,<span class="num">1</span>,<span class="num">1</span>],
+    <span class="num">6</span>: [<span class="num">1</span>,<span class="num">0</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>],
+    <span class="num">7</span>: [<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>],
+    <span class="num">8</span>: [<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>],
+    <span class="num">9</span>: [<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">0</span>,<span class="num">1</span>,<span class="num">1</span>],
+}
+
+<span class="kw">def</span> <span class="fn">show_digit</span>(<span class="var">n</span>):
+    <span class="kw">for</span> <span class="var">seg</span>, <span class="var">val</span> <span class="kw">in</span> zip(<span class="var">segs</span>, <span class="var">DIGITS</span>[<span class="var">n</span>]):
+        <span class="var">seg</span>.<span class="fn">value</span>(<span class="var">val</span>)
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> range(<span class="num">10</span>):
+        <span class="fn">show_digit</span>(<span class="var">i</span>)
+        utime.<span class="fn">sleep</span>(<span class="num">1</span>)</pre>
+  </div>
+</section>
+
+<!-- ===== SECTION 17: FINAL PROJECT ===== -->
+<section class="page-section" id="project">
+  <div class="breadcrumb">Capstone Project › <span>Smart Home Dashboard</span></div>
+  <div class="section-header">
+    <div class="icon icon-purple">🏠</div>
+    <h2>Smart Home <span>Dashboard</span></h2>
+  </div>
+  <p>This capstone project combines <strong>8 components</strong> from your kit into a complete smart home monitoring system. The OLED shows live sensor data, the RGB LED indicates status, and the buzzer triggers on fire or high temperature.</p>
+
+  <h3>🛒 Components Used</h3>
+  <div class="materials-grid">
+    <div class="mat-item"><span>🌡️</span> DHT11 → GP22</div>
+    <div class="mat-item"><span>👁️</span> PIR → GP28</div>
+    <div class="mat-item"><span>☀️</span> LDR → GP26 (ADC)</div>
+    <div class="mat-item"><span>🔥</span> Flame → GP21</div>
+    <div class="mat-item"><span>📺</span> OLED SDA→GP0 SCL→GP1</div>
+    <div class="mat-item"><span>🌈</span> RGB R→GP13 G→GP14 B→GP15</div>
+    <div class="mat-item"><span>🔔</span> Buzzer → GP16</div>
+    <div class="mat-item"><span>🔘</span> Button → GP17</div>
+  </div>
+
+  <h3>💻 Code — Full Smart Home System</h3>
+  <div class="code-wrap">
+    <div class="code-label">MicroPython — smart_home.py</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="kw">from</span> machine <span class="kw">import</span> Pin, I2C, ADC, PWM
+<span class="kw">import</span> dht, ssd1306, utime
+
+<span class="cm"># === Initialise all components ===</span>
+<span class="var">dht_s</span>  = dht.DHT11(Pin(<span class="num">22</span>))
+<span class="var">pir</span>    = Pin(<span class="num">28</span>, Pin.IN)
+<span class="var">ldr</span>    = ADC(Pin(<span class="num">26</span>))
+<span class="var">flame</span>  = Pin(<span class="num">21</span>, Pin.IN)
+<span class="var">buzzer</span> = PWM(Pin(<span class="num">16</span>)); <span class="var">buzzer</span>.<span class="fn">freq</span>(<span class="num">1000</span>)
+<span class="var">r</span> = PWM(Pin(<span class="num">13</span>)); <span class="var">g</span> = PWM(Pin(<span class="num">14</span>)); <span class="var">b</span> = PWM(Pin(<span class="num">15</span>))
+<span class="kw">for</span> <span class="var">p</span> <span class="kw">in</span> [<span class="var">r</span>,<span class="var">g</span>,<span class="var">b</span>]: <span class="var">p</span>.<span class="fn">freq</span>(<span class="num">1000</span>)
+<span class="var">i2c</span>  = I2C(<span class="num">0</span>, sda=Pin(<span class="num">0</span>), scl=Pin(<span class="num">1</span>), freq=<span class="num">400000</span>)
+<span class="var">oled</span> = ssd1306.SSD1306_I2C(<span class="num">128</span>, <span class="num">64</span>, <span class="var">i2c</span>)
+
+<span class="kw">def</span> <span class="fn">set_rgb</span>(<span class="var">rv</span>, <span class="var">gv</span>, <span class="var">bv</span>):
+    <span class="var">r</span>.<span class="fn">duty_u16</span>(<span class="var">rv</span>*<span class="num">257</span>); <span class="var">g</span>.<span class="fn">duty_u16</span>(<span class="var">gv</span>*<span class="num">257</span>); <span class="var">b</span>.<span class="fn">duty_u16</span>(<span class="var">bv</span>*<span class="num">257</span>)
+
+<span class="var">temp</span> = <span class="var">hum</span> = <span class="num">0</span>
+<span class="var">last_read</span> = <span class="num">0</span>
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="var">now</span> = utime.<span class="fn">ticks_ms</span>()
+
+    <span class="cm"># Read DHT11 every 3 seconds</span>
+    <span class="kw">if</span> utime.<span class="fn">ticks_diff</span>(<span class="var">now</span>, <span class="var">last_read</span>) > <span class="num">3000</span>:
+        <span class="kw">try</span>:
+            <span class="var">dht_s</span>.<span class="fn">measure</span>()
+            <span class="var">temp</span> = <span class="var">dht_s</span>.<span class="fn">temperature</span>()
+            <span class="var">hum</span>  = <span class="var">dht_s</span>.<span class="fn">humidity</span>()
+            <span class="var">last_read</span> = <span class="var">now</span>
+        <span class="kw">except</span>: <span class="kw">pass</span>
+
+    <span class="var">light</span>  = <span class="nb">int</span>(<span class="var">ldr</span>.<span class="fn">read_u16</span>() / <span class="num">655.35</span>)
+    <span class="var">motion</span> = <span class="var">pir</span>.<span class="fn">value</span>()
+    <span class="var">fire</span>   = <span class="var">flame</span>.<span class="fn">value</span>() == <span class="num">0</span>
+
+    <span class="cm"># RGB Status indicator</span>
+    <span class="kw">if</span> <span class="var">fire</span>:
+        <span class="fn">set_rgb</span>(<span class="num">255</span>, <span class="num">0</span>, <span class="num">0</span>)           <span class="cm"># RED — fire!</span>
+        <span class="var">buzzer</span>.<span class="fn">duty_u16</span>(<span class="num">32768</span>)
+    <span class="kw">elif</span> <span class="var">temp</span> > <span class="num">30</span>:
+        <span class="fn">set_rgb</span>(<span class="num">255</span>, <span class="num">80</span>, <span class="num">0</span>)          <span class="cm"># ORANGE — hot</span>
+        <span class="var">buzzer</span>.<span class="fn">duty_u16</span>(<span class="num">0</span>)
+    <span class="kw">else</span>:
+        <span class="fn">set_rgb</span>(<span class="num">0</span>, <span class="num">200</span>, <span class="num">0</span>)            <span class="cm"># GREEN — all safe</span>
+        <span class="var">buzzer</span>.<span class="fn">duty_u16</span>(<span class="num">0</span>)
+
+    <span class="cm"># Update OLED display</span>
+    <span class="var">oled</span>.<span class="fn">fill</span>(<span class="num">0</span>)
+    <span class="var">oled</span>.<span class="fn">text</span>(<span class="str">"SMART HOME"</span>, <span class="num">24</span>, <span class="num">0</span>)
+    <span class="var">oled</span>.<span class="fn">hline</span>(<span class="num">0</span>, <span class="num">10</span>, <span class="num">128</span>, <span class="num">1</span>)
+    <span class="var">oled</span>.<span class="fn">text</span>(<span class="str">f"T:{temp}C  H:{hum}%"</span>,  <span class="num">0</span>, <span class="num">15</span>)
+    <span class="var">oled</span>.<span class="fn">text</span>(<span class="str">f"Light: {light}%"</span>,      <span class="num">0</span>, <span class="num">28</span>)
+    <span class="var">oled</span>.<span class="fn">text</span>(<span class="str">f"Motion: {'YES' if motion else 'No '}"</span>, <span class="num">0</span>, <span class="num">41</span>)
+    <span class="var">oled</span>.<span class="fn">text</span>(<span class="str">f"Fire:   {'YES!' if fire else 'Safe'}"</span>, <span class="num">0</span>, <span class="num">54</span>)
+    <span class="var">oled</span>.<span class="fn">show</span>()
+    utime.<span class="fn">sleep_ms</span>(<span class="num">500</span>)</pre>
+  </div>
+
+  <div class="info-box info-tip">
+    <div class="ib-icon">🎉</div>
+    <p><strong>Congratulations!</strong> You have completed the full Anu Electronics Pi Beginners Kit tutorial. You now know GPIO, ADC, PWM, I2C, sensors, displays, and actuators on the Raspberry Pi Pico W. Next step — connect to WiFi and send data to a web dashboard!</p>
+  </div>
+
+  <div class="challenge-box">
+    <h4>🚀 Go Further — WiFi Projects</h4>
+    <ul>
+      <li>Connect to your home WiFi using <code>network.WLAN()</code> and MicroPython's network module</li>
+      <li>Build a simple web server on the Pico W — view sensor data from your phone browser</li>
+      <li>Send temperature alerts via a Telegram bot using the <code>urequests</code> module</li>
+      <li>Log temperature data to a CSV file in the Pico's flash memory</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== SECTION 18: RESISTOR COLOUR CODE ===== -->
+<section class="page-section" id="resistor">
+  <div class="breadcrumb">Reference › <span>Resistor Colour Code</span></div>
+  <div class="section-header">
+    <div class="icon icon-orange">🎨</div>
+    <h2>Resistor <span>Colour Code</span></h2>
+  </div>
+  <p>Your kit includes 220Ω, 330Ω, 1kΩ, and 10kΩ resistors. Use this reference to identify them by their colour bands.</p>
+
+  <table class="spec-table">
+    <tr><th>Colour</th><th>1st Band (digit)</th><th>2nd Band (digit)</th><th>Multiplier</th><th>Tolerance</th></tr>
+    <tr><td>⬛ Black</td><td>0</td><td>0</td><td>×1</td><td>—</td></tr>
+    <tr><td>🟫 Brown</td><td>1</td><td>1</td><td>×10</td><td>±1%</td></tr>
+    <tr><td>🔴 Red</td><td>2</td><td>2</td><td>×100</td><td>±2%</td></tr>
+    <tr><td>🟠 Orange</td><td>3</td><td>3</td><td>×1K</td><td>—</td></tr>
+    <tr><td>🟡 Yellow</td><td>4</td><td>4</td><td>×10K</td><td>—</td></tr>
+    <tr><td>🟢 Green</td><td>5</td><td>5</td><td>×100K</td><td>±0.5%</td></tr>
+    <tr><td>🔵 Blue</td><td>6</td><td>6</td><td>×1M</td><td>±0.25%</td></tr>
+    <tr><td>🟣 Violet</td><td>7</td><td>7</td><td>×10M</td><td>±0.1%</td></tr>
+    <tr><td>⚪ Grey</td><td>8</td><td>8</td><td>—</td><td>—</td></tr>
+    <tr><td>⬜ White</td><td>9</td><td>9</td><td>—</td><td>—</td></tr>
+    <tr><td>🥇 Gold</td><td>—</td><td>—</td><td>×0.1</td><td>±5%</td></tr>
+    <tr><td>🥈 Silver</td><td>—</td><td>—</td><td>×0.01</td><td>±10%</td></tr>
+  </table>
+
+  <div class="explain-box">
+    <h4>📦 Resistors in Your Kit</h4>
+    <ul>
+      <li><strong>220Ω</strong> — Red, Red, Black, Black, Brown (for LEDs and RGB)</li>
+      <li><strong>330Ω</strong> — Orange, Orange, Black, Black, Brown (for single LEDs)</li>
+      <li><strong>1kΩ</strong> — Brown, Black, Black, Brown, Brown</li>
+      <li><strong>10kΩ</strong> — Brown, Black, Black, Red, Brown (for pull-down circuits)</li>
+    </ul>
+  </div>
+</section>
+
+</div><!-- end #main -->
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <strong>AnuElectronics.com</strong> · Pi Beginners Kit Tutorial · 4/257 Bajanai Koil Street, Sholavaram, Chennai 600067 · +91 93454 49314
+</footer>
+
+<script>
+// Copy code button
+function copyCode(btn) {
+  const pre = btn.nextElementSibling;
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.style.background = '#00b894';
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.style.background = '#0077b6';
+    }, 2000);
+  });
+}
+
+// Highlight active sidebar link on scroll
+const sections = document.querySelectorAll('[id]');
+const links    = document.querySelectorAll('#sidebar a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 100) current = s.id;
+  });
+  links.forEach(l => {
+    l.classList.remove('active');
+    if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
